@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignments – NBFCMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cases.html"><span class="icon">📋</span> Cases</a>
+      <a href="assignments.html" class="active"><span class="icon">👤</span> Assignments</a>
+      <a href="programs.html"><span class="icon">📌</span> Programs</a>
+      <a href="services.html"><span class="icon">🔧</span> Services</a>
+      <a href="reports.html"><span class="icon">📈</span> Reports</a>
+      <a href="users.html"><span class="icon">👥</span> Users</a>
+      <a href="beneficiaries.html"><span class="icon">🧑‍🤝‍🧑</span> Beneficiaries</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Case Assignments</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card">
+        <div class="card-title">Assign a Case</div>
+        <form id="assign-form" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+          <div class="form-group" style="flex:1;min-width:160px;margin:0">
+            <label>Case ID</label>
+            <input type="number" name="caseId" placeholder="e.g. 5" min="1" required>
+          </div>
+          <div class="form-group" style="flex:1;min-width:200px;margin:0">
+            <label>Assign To Officer</label>
+            <select name="officerId" required id="officer-select">
+              <option value="">-- Loading officers… --</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:2;min-width:200px;margin:0">
+            <label>Notes (optional)</label>
+            <input type="text" name="notes" placeholder="Assignment notes…">
+          </div>
+          <button type="submit" class="btn btn-primary">Assign</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Unassigned / Submitted Cases</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Case #</th><th>Subject</th><th>Status</th><th>Priority</th><th>Submitted</th><th>Assign</th></tr></thead>
+            <tbody id="unassigned-body"><tr><td colspan="6" class="text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+(async () => {
+  requireAuth(['ADMIN','CASE_MANAGER']);
+
+  // Load field officers and case managers into select
+  try {
+    const users = await api.getUsers();
+    const officers = users.filter(u => u.role === 'FIELD_OFFICER' || u.role === 'CASE_MANAGER');
+    const sel = document.getElementById('officer-select');
+    sel.innerHTML = '<option value="">-- Select Officer --</option>' +
+      officers.map(u => `<option value="${u.id}">${u.fullName} (${u.role.replace(/_/g,' ')})</option>`).join('');
+  } catch(e) {
+    document.getElementById('officer-select').innerHTML = '<option value="">Enter officer ID manually</option>';
+    // Fallback to text input
+    const sel = document.getElementById('officer-select');
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.name = 'officerId'; inp.placeholder = 'Officer user ID';
+    inp.required = true; inp.min = 1; inp.style.cssText = sel.style.cssText;
+    sel.replaceWith(inp);
+  }
+
+  try {
+    const cases = await api.getCasesByStatus('SUBMITTED');
+    const tbody = document.getElementById('unassigned-body');
+    tbody.innerHTML = cases.map(c => `
+      <tr>
+        <td>${c.caseNumber}</td>
+        <td>${c.subject}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status.replace(/_/g,' ')}</span></td>
+        <td><span class="badge badge-${c.priorityLevel.toLowerCase()}">${c.priorityLevel}</span></td>
+        <td>${new Date(c.submittedAt).toLocaleDateString()}</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="quickAssign(${c.id})">Quick Assign</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">No unassigned cases.</td></tr>';
+  } catch(e) { showAlert(e.message,'error'); }
+})();
+
+document.getElementById('assign-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const officerId = f.officerId ? (f.officerId.tagName === 'SELECT' ? f.officerId.value : f.officerId.value) : null;
+  if (!officerId) { showAlert('Please select an officer.','error'); return; }
+  try {
+    await api.assignCase(Number(f.caseId.value), Number(officerId), f.notes.value.trim() || null);
+    showAlert('Case assigned successfully!','success');
+    f.reset();
+    setTimeout(()=>location.reload(), 1000);
+  } catch(err) { showAlert(err.message,'error'); }
+});
+
+async function quickAssign(caseId) {
+  // Build an officer select dialog
+  let officerId;
+  try {
+    const users   = await api.getUsers();
+    const officers = users.filter(u => u.role === 'FIELD_OFFICER' || u.role === 'CASE_MANAGER');
+    const opts    = officers.map(u => `${u.id}: ${u.fullName}`).join('\n');
+    const raw     = prompt(`Select officer (enter their ID):\n${opts}`);
+    officerId     = raw ? Number(raw) : null;
+  } catch {
+    const raw = prompt('Enter officer user ID:');
+    officerId = raw ? Number(raw) : null;
+  }
+  if (!officerId) return;
+  api.assignCase(caseId, officerId, null)
+     .then(() => { showAlert('Assigned!','success'); setTimeout(()=>location.reload(),900); })
+     .catch(e  => showAlert(e.message,'error'));
+}
+</script>
+</body>
+</html>

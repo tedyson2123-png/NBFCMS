@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cases – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="assigned-cases">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html" class="active"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">My Assigned Cases</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Case #</th><th>Subject</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Actions</th></tr></thead>
+            <tbody id="cases-body"><tr><td colspan="6" class="text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+</body>
+</html>

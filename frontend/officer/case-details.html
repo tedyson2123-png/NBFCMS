@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Details – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="case-details">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html" class="active"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Case Details</span>
+      <div class="topbar-right">
+        <a href="assigned-cases.html" class="btn btn-outline btn-sm">← Back</a>
+      </div>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;align-items:start">
+        <div>
+          <!-- Case info -->
+          <div class="card">
+            <div class="card-title">Case Information</div>
+            <table style="width:100%;font-size:.9rem">
+              <tr><th style="text-align:left;padding:.35rem .5rem;width:35%">Case Number</th><td id="case-number">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Subject</th>     <td id="case-subject">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Type</th>        <td id="case-type">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Status</th>      <td id="case-status">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Priority</th>    <td id="case-priority">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Program</th>     <td id="case-program">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Beneficiary</th> <td id="beneficiary-name">—</td></tr>
+              <tr><th style="text-align:left;padding:.35rem .5rem">Phone</th>       <td id="beneficiary-phone">—</td></tr>
+            </table>
+            <p style="margin-top:1rem;padding-top:.75rem;border-top:1px solid #eee" id="case-desc"></p>
+          </div>
+
+          <!-- Responses -->
+          <div class="card">
+            <div class="card-title">Responses</div>
+            <div id="responses-list"><div class="spinner"></div></div>
+            <form id="response-form" style="margin-top:1rem">
+              <div class="form-group">
+                <label>Add Response</label>
+                <textarea name="message" rows="3" placeholder="Type your response…" required></textarea>
+              </div>
+              <div class="form-group" style="display:flex;gap:.5rem;align-items:center">
+                <input type="checkbox" id="internal" name="internal" style="width:auto">
+                <label for="internal" style="margin:0;font-weight:400">Internal note (staff only)</label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Send Response</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Status update -->
+        <div>
+          <div class="card">
+            <div class="card-title">Update Status</div>
+            <form id="status-form">
+              <div class="form-group">
+                <select name="status">
+                  <option value="UNDER_REVIEW">Under Review</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                  <option value="CLOSED">Closed</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Update</button>
+            </form>
+          </div>
+          <div class="card mt-2">
+            <div class="card-title">Actions</div>
+            <div class="d-flex gap-1" style="flex-direction:column">
+              <a id="resolve-link" href="resolutions.html" class="btn btn-success btn-sm">✅ Resolve</a>
+              <a id="referral-link" href="referrals.html"  class="btn btn-outline btn-sm">↗️ Refer</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+<script>
+  // Append caseId to action links
+  const caseId = new URLSearchParams(location.search).get('caseId');
+  if (caseId) {
+    document.getElementById('resolve-link').href  += '?caseId=' + caseId;
+    document.getElementById('referral-link').href += '?caseId=' + caseId;
+  }
+</script>
+</body>
+</html>

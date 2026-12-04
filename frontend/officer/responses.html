@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responses – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="responses">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html" class="active"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Case Responses</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card">
+        <div class="card-title">Enter Case ID to view responses</div>
+        <form id="load-form" style="display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:160px;margin:0">
+            <label>Case ID</label>
+            <input type="number" id="caseIdInput" placeholder="e.g. 3" min="1" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Load</button>
+        </form>
+      </div>
+      <div id="responses-list"></div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+<script>
+document.getElementById('load-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const caseId = document.getElementById('caseIdInput').value;
+  await loadCaseResponses(caseId);
+});
+// Auto-load if caseId in URL
+const caseId = new URLSearchParams(location.search).get('caseId');
+if (caseId) {
+  document.getElementById('caseIdInput').value = caseId;
+  loadCaseResponses(caseId);
+}
+</script>
+</body>
+</html>

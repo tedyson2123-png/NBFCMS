@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBFCMS – NGO Beneficiary Feedback & Case Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; background:linear-gradient(135deg,#1a73e8,#0d47a1); color:#fff; }
+    .hero h1 { font-size:2.2rem; margin-bottom:.75rem; }
+    .hero p  { font-size:1.05rem; opacity:.88; max-width:560px; margin-bottom:2rem; }
+    .hero-actions { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+    .btn-white { background:#fff; color:#1a73e8; font-weight:700; padding:.7rem 1.6rem; border-radius:8px; border:none; cursor:pointer; font-size:1rem; text-decoration:none; transition:opacity .2s; }
+    .btn-white:hover { opacity:.88; }
+    .btn-ghost { background:transparent; color:#fff; border:2px solid #fff; font-weight:600; padding:.65rem 1.5rem; border-radius:8px; cursor:pointer; font-size:1rem; text-decoration:none; transition:background .2s; }
+    .btn-ghost:hover { background:rgba(255,255,255,.12); }
+    .cards-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.25rem; max-width:900px; width:100%; margin-top:3rem; }
+    .feat-card { background:rgba(255,255,255,.12); border-radius:12px; padding:1.5rem; text-align:center; }
+    .feat-card .icon { font-size:2.2rem; margin-bottom:.75rem; }
+    .feat-card h3 { font-size:1rem; margin-bottom:.4rem; }
+    .feat-card p  { font-size:.85rem; opacity:.8; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div style="font-size:3rem;margin-bottom:1rem">🤝</div>
+    <h1>NGO Beneficiary Feedback & Case Management</h1>
+    <p>Submit your feedback or complaint, track your case status, or staff log in to manage and resolve cases.</p>
+    <div class="hero-actions">
+      <a href="submit-feedback.html" class="btn-white">📝 Submit Feedback</a>
+      <a href="track-case.html"      class="btn-ghost">🔍 Track My Case</a>
+      <a href="login.html"           class="btn-ghost">🔐 Staff Login</a>
+    </div>
+    <div class="cards-row">
+      <div class="feat-card"><div class="icon">📋</div><h3>Submit a Case</h3><p>Report a complaint, give feedback, or make an inquiry anonymously or with your details.</p></div>
+      <div class="feat-card"><div class="icon">🔍</div><h3>Track Status</h3><p>Use your tracking ID or case number to follow up on your submission at any time.</p></div>
+      <div class="feat-card"><div class="icon">✅</div><h3>Get Resolution</h3><p>Our team reviews and responds to every case in a timely and transparent manner.</p></div>
+    </div>
+  </section>
+</body>
+</html>

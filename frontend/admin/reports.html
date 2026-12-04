@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports – NBFCMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cases.html"><span class="icon">📋</span> Cases</a>
+      <a href="assignments.html"><span class="icon">👤</span> Assignments</a>
+      <a href="programs.html"><span class="icon">📌</span> Programs</a>
+      <a href="services.html"><span class="icon">🔧</span> Services</a>
+      <a href="reports.html" class="active"><span class="icon">📈</span> Reports</a>
+      <a href="users.html"><span class="icon">👥</span> Users</a>
+      <a href="beneficiaries.html"><span class="icon">🧑‍🤝‍🧑</span> Beneficiaries</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Reports &amp; Analytics</span>
+      <div class="topbar-right">
+        <button id="export-csv-btn" class="btn btn-outline btn-sm">⬇️ Export CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+
+      <!-- Summary stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Total Cases</div>    <div class="value" id="rpt-total">—</div></div>
+        <div class="stat-card"><div class="label">Resolved</div>       <div class="value" id="rpt-resolved">—</div></div>
+        <div class="stat-card"><div class="label">Pending</div>        <div class="value" id="rpt-pending">—</div></div>
+        <div class="stat-card"><div class="label">Rejected</div>       <div class="value" id="rpt-rejected">—</div></div>
+        <div class="stat-card"><div class="label">Avg. Resolution</div><div class="value" style="font-size:1.3rem" id="rpt-avg-days">—</div></div>
+      </div>
+
+      <!-- Breakdown tables -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-bottom:1.5rem">
+        <div class="card"><div class="card-title">By Case Type</div>   <div class="table-wrapper"><table id="tbl-by-type"></table></div></div>
+        <div class="card"><div class="card-title">By Status</div>      <div class="table-wrapper"><table id="tbl-by-status"></table></div></div>
+        <div class="card"><div class="card-title">By Priority</div>    <div class="table-wrapper"><table id="tbl-by-priority"></table></div></div>
+        <div class="card"><div class="card-title">By Program</div>     <div class="table-wrapper"><table id="tbl-by-program"></table></div></div>
+      </div>
+
+      <!-- Overdue cases -->
+      <div class="card">
+        <div class="card-title" style="color:#ea4335">⚠️ Overdue Cases (open &gt; 7 days)</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Case #</th><th>Beneficiary</th><th>Subject</th>
+                <th>Status</th><th>Priority</th><th>Age</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="overdue-body">
+              <tr><td colspan="7" class="text-center"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+<script src="../js/reports.js"></script>
+</body>
+</html>

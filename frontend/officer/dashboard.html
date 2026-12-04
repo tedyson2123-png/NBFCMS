@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Officer Dashboard – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="dashboard">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html" class="active"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">My Dashboard</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Assigned Cases</div><div class="value" id="stats-assigned">—</div></div>
+        <div class="stat-card"><div class="label">Open / Active</div> <div class="value" id="stats-open">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Links</div>
+        <div class="d-flex gap-2" style="flex-wrap:wrap">
+          <a href="assigned-cases.html" class="btn btn-primary">📋 View My Cases</a>
+          <a href="resolutions.html"    class="btn btn-success">✅ Resolve a Case</a>
+          <a href="referrals.html"      class="btn btn-outline">↗️ Create Referral</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+</body>
+</html>

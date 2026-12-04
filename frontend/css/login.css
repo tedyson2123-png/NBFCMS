@@ -1,0 +1,93 @@
+/* login.css */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+}
+
+.login-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2.5rem 2.25rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .18);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.login-logo h2 { color: #1a73e8; font-size: 1.3rem; margin-top: .5rem; }
+.login-logo p  { color: #5f6368; font-size: .85rem; }
+
+.login-box .form-group { margin-bottom: 1.1rem; }
+
+.login-box label {
+  display: block;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #3c4043;
+  margin-bottom: .3rem;
+}
+
+.login-box input {
+  width: 100%;
+  padding: .6rem .85rem;
+  border: 1px solid #dde1e7;
+  border-radius: 6px;
+  font-size: .95rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.login-box input:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, .15);
+}
+
+.login-btn {
+  width: 100%;
+  padding: .7rem;
+  background: #1a73e8;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: .5rem;
+  transition: background .2s, opacity .2s;
+}
+.login-btn:hover    { background: #1558b0; }
+.login-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ── Error banner ── */
+.login-error {
+  display: none;          /* shown by auth.js */
+  font-size: .85rem;
+  margin-top: .5rem;
+  margin-bottom: .25rem;
+  padding: .5rem .75rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+/* Wrong password / unknown user */
+.login-error.error-credentials {
+  color: #c5221f;
+  background: #fce8e6;
+  border-color: #f5c6cb;
+}
+
+/* Account disabled (HTTP 403) */
+.login-error.error-disabled {
+  color: #7d4e00;
+  background: #fff3cd;
+  border-color: #ffc107;
+}
+
+@media (max-width: 480px) {
+  .login-box { padding: 1.75rem 1.25rem; }
+}

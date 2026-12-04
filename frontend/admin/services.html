@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services – NBFCMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cases.html"><span class="icon">📋</span> Cases</a>
+      <a href="assignments.html"><span class="icon">👤</span> Assignments</a>
+      <a href="programs.html"><span class="icon">📌</span> Programs</a>
+      <a href="services.html" class="active"><span class="icon">🔧</span> Services</a>
+      <a href="reports.html"><span class="icon">📈</span> Reports</a>
+      <a href="users.html"><span class="icon">👥</span> Users</a>
+      <a href="beneficiaries.html"><span class="icon">🧑‍🤝‍🧑</span> Beneficiaries</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Services</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="filter-bar">
+        <select id="program-filter"><option value="">-- Select Program --</option></select>
+        <button class="btn btn-primary btn-sm" id="add-service-btn" disabled onclick="openModal()">+ Add Service</button>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Service Name</th><th>Description</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody id="services-body"><tr><td colspan="4" class="text-center text-muted">Select a program to view services.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Add Service</div>
+    <form id="service-form">
+      <div class="form-group"><label>Service Name <span class="required-mark">*</span></label><input type="text" name="name" required></div>
+      <div class="form-group"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+let currentProgramId = null;
+(async () => {
+  requireAuth(['ADMIN','PROGRAM_MANAGER']);
+  const programs = await api.getAllPrograms();
+  programs.forEach(p => {
+    document.getElementById('program-filter').insertAdjacentHTML('beforeend',
+      `<option value="${p.id}">${p.name}</option>`);
+  });
+})();
+
+document.getElementById('program-filter').addEventListener('change', async (e) => {
+  currentProgramId = e.target.value || null;
+  document.getElementById('add-service-btn').disabled = !currentProgramId;
+  if (!currentProgramId) return;
+  try {
+    const services = await api.getServices(currentProgramId);
+    document.getElementById('services-body').innerHTML =
+      services.map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.description || '—'}</td>
+          <td>${s.active ? '✅' : '❌'}</td>
+          <td><span class="text-muted" style="font-size:.8rem">—</span></td>
+        </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">No services found.</td></tr>';
+  } catch(e) { showAlert(e.message,'error'); }
+});
+
+function openModal() { document.getElementById('modal-overlay').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+document.getElementById('service-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api.addService(currentProgramId, { name: f.name.value.trim(), description: f.description.value.trim(), active: true });
+    closeModal(); f.reset();
+    document.getElementById('program-filter').dispatchEvent(new Event('change'));
+    showAlert('Service added!','success');
+  } catch(err) { showAlert(err.message,'error'); }
+});
+</script>
+</body>
+</html>

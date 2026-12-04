@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resolve Case – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="resolutions">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html" class="active"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Resolve a Case</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card" style="max-width:600px">
+        <div class="card-title">Resolution Form</div>
+        <form id="resolution-form" novalidate>
+          <div class="form-group">
+            <label>Case ID <span class="required-mark">*</span></label>
+            <input type="number" id="resolveCaseId" name="resolveCaseId" placeholder="Enter case ID" required>
+          </div>
+          <div class="form-group">
+            <label>Resolution Summary <span class="required-mark">*</span></label>
+            <textarea name="summary" rows="4" placeholder="Describe how the case was resolved…" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Action Taken</label>
+            <textarea name="actionTaken" rows="3" placeholder="What actions were taken?"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Beneficiary Satisfied?</label>
+            <select name="satisfied">
+              <option value="">Unknown</option>
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-success">✅ Mark as Resolved</button>
+            <a href="assigned-cases.html" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+<script>
+// Pre-fill caseId from URL
+const caseId = new URLSearchParams(location.search).get('caseId');
+if (caseId) document.getElementById('resolveCaseId').value = caseId;
+
+document.getElementById('resolution-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f   = e.target;
+  const id  = f.resolveCaseId.value;
+  const btn = f.querySelector('[type=submit]');
+  if (!id) { showAlert('Case ID is required.','error'); return; }
+  btn.disabled = true;
+  try {
+    await api.resolveCase(id, {
+      summary:              f.summary.value.trim(),
+      actionTaken:          f.actionTaken.value.trim(),
+      beneficiarySatisfied: f.satisfied.value === '' ? null : f.satisfied.value === 'true'
+    });
+    showAlert('Case resolved successfully!','success');
+    setTimeout(() => window.location.href = 'assigned-cases.html', 1500);
+  } catch(err) { showAlert(err.message,'error'); }
+  finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>

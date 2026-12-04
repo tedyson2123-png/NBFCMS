@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cases – NBFCMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cases.html" class="active"><span class="icon">📋</span> Cases</a>
+      <a href="assignments.html"><span class="icon">👤</span> Assignments</a>
+      <a href="programs.html"><span class="icon">📌</span> Programs</a>
+      <a href="services.html"><span class="icon">🔧</span> Services</a>
+      <a href="reports.html"><span class="icon">📈</span> Reports</a>
+      <a href="users.html"><span class="icon">👥</span> Users</a>
+      <a href="beneficiaries.html"><span class="icon">🧑‍🤝‍🧑</span> Beneficiaries</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Cases</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="filter-bar">
+        <input id="search" type="text" placeholder="Search case #, subject…">
+        <select id="filter-status">
+          <option value="">All Statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="RESOLVED">Resolved</option>
+          <option value="CLOSED">Closed</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Case #</th><th>Beneficiary</th><th>Type</th><th>Subject</th><th>Status</th><th>Priority</th><th>Submitted</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="cases-body">
+              <tr><td colspan="8" class="text-center"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+(async () => {
+  requireAuth(['ADMIN','CASE_MANAGER','PROGRAM_MANAGER','FIELD_OFFICER']);
+  let allCases = [];
+  try {
+    allCases = await api.getCases();
+    renderTable(allCases);
+  } catch (err) { showAlert(err.message, 'error'); }
+
+  document.getElementById('search').addEventListener('input', filterCases);
+  document.getElementById('filter-status').addEventListener('change', filterCases);
+
+  function filterCases() {
+    const q  = document.getElementById('search').value.toLowerCase();
+    const st = document.getElementById('filter-status').value;
+    const filtered = allCases.filter(c =>
+      (!q  || c.caseNumber.toLowerCase().includes(q) || (c.subject||'').toLowerCase().includes(q)) &&
+      (!st || c.status === st));
+    renderTable(filtered);
+  }
+
+  function renderTable(cases) {
+    const tbody = document.getElementById('cases-body');
+    tbody.innerHTML = cases.map(c => `
+      <tr>
+        <td>${c.caseNumber}</td>
+        <td>${c.beneficiaryName || '—'}</td>
+        <td>${c.caseType}</td>
+        <td>${c.subject}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status.replace(/_/g,' ')}</span></td>
+        <td><span class="badge badge-${c.priorityLevel.toLowerCase()}">${c.priorityLevel}</span></td>
+        <td>${formatDate(c.submittedAt)}</td>
+        <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="../officer/case-details.html?caseId=${c.id}" class="btn btn-primary btn-sm">View</a>
+          <button class="btn btn-outline btn-sm" onclick="assignCase(${c.id})">Assign</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">No cases found.</td></tr>';
+  }
+})();
+
+function assignCase(caseId) {
+  const officerId = prompt('Enter officer user ID to assign:');
+  if (!officerId) return;
+  api.assignCase(caseId, Number(officerId), null)
+     .then(() => { showAlert('Case assigned!', 'success'); setTimeout(()=>location.reload(),1000); })
+     .catch(e  => showAlert(e.message, 'error'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users – NBFCMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cases.html"><span class="icon">📋</span> Cases</a>
+      <a href="assignments.html"><span class="icon">👤</span> Assignments</a>
+      <a href="programs.html"><span class="icon">📌</span> Programs</a>
+      <a href="services.html"><span class="icon">🔧</span> Services</a>
+      <a href="reports.html"><span class="icon">📈</span> Reports</a>
+      <a href="users.html" class="active"><span class="icon">👥</span> Users</a>
+      <a href="beneficiaries.html"><span class="icon">🧑‍🤝‍🧑</span> Beneficiaries</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">User Management</span>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" onclick="openModal()">+ New User</button>
+      </div>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Enabled</th><th>Actions</th></tr></thead>
+            <tbody id="users-body"><tr><td colspan="6" class="text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">New User</div>
+    <form id="user-form" novalidate>
+      <input type="hidden" id="edit-user-id">
+      <div class="form-row">
+        <div class="form-group"><label>Username <span class="required-mark">*</span></label><input type="text" name="username" required></div>
+        <div class="form-group"><label>Full Name <span class="required-mark">*</span></label><input type="text" name="fullName" required></div>
+      </div>
+      <div class="form-group"><label>Email <span class="required-mark">*</span></label><input type="email" name="email" required></div>
+      <div class="form-row">
+        <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Leave blank to keep current"></div>
+        <div class="form-group"><label>Role <span class="required-mark">*</span></label>
+          <select name="role">
+            <option value="ADMIN">Admin</option>
+            <option value="CASE_MANAGER">Case Manager</option>
+            <option value="FIELD_OFFICER" selected>Field Officer</option>
+            <option value="PROGRAM_MANAGER">Program Manager</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+let editId = null;
+(async () => {
+  requireAuth(['ADMIN']);
+  loadUsers();
+})();
+
+async function loadUsers() {
+  try {
+    const users = await api.getUsers();
+    document.getElementById('users-body').innerHTML =
+      users.map(u => `
+        <tr>
+          <td>${u.username}</td>
+          <td>${u.fullName}</td>
+          <td>${u.email}</td>
+          <td>${u.role.replace(/_/g,' ')}</td>
+          <td>${u.enabled ? '✅' : '❌'}</td>
+          <td style="display:flex;gap:.4rem">
+            <button class="btn btn-outline btn-sm" onclick='editUser(${JSON.stringify(u)})'>Edit</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleUser(${u.id})">${u.enabled ? 'Disable' : 'Enable'}</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">No users found.</td></tr>';
+  } catch(e) { showAlert(e.message,'error'); }
+}
+
+function openModal() {
+  editId = null;
+  document.getElementById('modal-title').textContent = 'New User';
+  document.getElementById('user-form').reset();
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+function editUser(u) {
+  editId = u.id;
+  const f = document.getElementById('user-form');
+  f.username.value = u.username;
+  f.fullName.value = u.fullName;
+  f.email.value    = u.email;
+  f.role.value     = u.role;
+  f.password.value = '';
+  document.getElementById('modal-title').textContent = 'Edit User';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+document.getElementById('user-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f    = e.target;
+  const data = { username:f.username.value.trim(), fullName:f.fullName.value.trim(),
+                 email:f.email.value.trim(), role:f.role.value, password:f.password.value||null };
+  try {
+    editId ? await api.updateUser(editId, data) : await api.createUser(data);
+    closeModal(); loadUsers(); showAlert('User saved!','success');
+  } catch(err) { showAlert(err.message,'error'); }
+});
+
+async function toggleUser(id) {
+  try {
+    await api.toggleUser(id);
+    loadUsers();
+    showAlert('User status updated.','success');
+  } catch(e) { showAlert(e.message,'error'); }
+}
+</script>
+</body>
+</html>

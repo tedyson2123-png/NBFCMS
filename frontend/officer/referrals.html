@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Referrals – NBFCMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="referrals">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h2>🤝 NBFCMS</h2><p id="sidebar-username"></p><p id="sidebar-role" style="font-size:.7rem;opacity:.6"></p></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="assigned-cases.html"><span class="icon">📋</span> My Cases</a>
+      <a href="responses.html"><span class="icon">💬</span> Responses</a>
+      <a href="resolutions.html"><span class="icon">✅</span> Resolve Case</a>
+      <a href="referrals.html" class="active"><span class="icon">↗️</span> Referrals</a>
+    </nav>
+    <div class="sidebar-footer"><a href="#" onclick="logout()" style="color:rgba(255,255,255,.6)">🚪 Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle">☰</button>
+      <span class="topbar-title">Create a Referral</span>
+    </header>
+    <div class="page-content">
+      <div id="alert-container"></div>
+      <div class="card" style="max-width:600px">
+        <div class="card-title">Referral Form</div>
+        <form id="referral-form" novalidate>
+          <div class="form-group">
+            <label>Case ID <span class="required-mark">*</span></label>
+            <input type="number" id="referralCaseId" name="referralCaseId" placeholder="Enter case ID" required>
+          </div>
+          <div class="form-group">
+            <label>Referred To Organization <span class="required-mark">*</span></label>
+            <input type="text" name="organization" placeholder="Organization name" required>
+          </div>
+          <div class="form-group">
+            <label>Contact Person / Details</label>
+            <input type="text" name="contact" placeholder="Name, phone, email…">
+          </div>
+          <div class="form-group">
+            <label>Reason for Referral</label>
+            <textarea name="reason" rows="3" placeholder="Why is this case being referred?"></textarea>
+          </div>
+          <div class="form-group" style="display:flex;gap:.5rem;align-items:center">
+            <input type="checkbox" id="followUp" name="followUp" style="width:auto">
+            <label for="followUp" style="margin:0;font-weight:400">Follow-up required</label>
+          </div>
+          <div class="form-group" id="followup-notes-group" style="display:none">
+            <label>Follow-up Notes</label>
+            <textarea name="followUpNotes" rows="2" placeholder="Notes for follow-up…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">↗️ Create Referral</button>
+            <a href="assigned-cases.html" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/officer.js"></script>
+<script>
+const caseId = new URLSearchParams(location.search).get('caseId');
+if (caseId) document.getElementById('referralCaseId').value = caseId;
+
+document.getElementById('followUp').addEventListener('change', (e) => {
+  document.getElementById('followup-notes-group').style.display = e.target.checked ? '' : 'none';
+});
+
+document.getElementById('referral-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f   = e.target;
+  const id  = f.referralCaseId.value;
+  const btn = f.querySelector('[type=submit]');
+  if (!id) { showAlert('Case ID is required.','error'); return; }
+  btn.disabled = true;
+  try {
+    await api.createReferral(id, {
+      referredToOrganization: f.organization.value.trim(),
+      referredToContact:      f.contact.value.trim(),
+      reason:                 f.reason.value.trim(),
+      followUpRequired:       f.followUp.checked,
+      followUpNotes:          f.followUpNotes ? f.followUpNotes.value.trim() : null
+    });
+    showAlert('Referral created successfully!','success');
+    f.reset();
+  } catch(err) { showAlert(err.message,'error'); }
+  finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>
